@@ -11,6 +11,14 @@ git rm -r --cached vendor : retirer un fichier du repos distant
 #### l'envoi des emails
 alors pour gérer l'envoi des emails ici, nous avons opté pour le service d'envoi des mail MailJet
 
+### commande pour se connecter à la BD MySQL en CMD
+mysql -h easytravel-server-public.mysql.database.azure.com -P 3306 -u easyadmin -p --ssl-mode=REQUIRED bd_stock
+
+### Supprimer puis recréer la base Azure
+mysql -h easytravel-server-public.mysql.database.azure.com -P 3306 -u easyadmin -p --ssl-mode=REQUIRED -e "DROP DATABASE IF EXISTS bd_stock; CREATE DATABASE bd_stock CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+
+### Importer ton fichier local SQL vers Azure
+mysql -h easytravel-server-public.mysql.database.azure.com -P 3306 -u easyadmin -p --ssl-mode=REQUIRED bd_stock < bd_stock.sql
 
 
 
