@@ -10,7 +10,19 @@ $bdd = $pdo;
 $Depart = trim($_POST['input1'] ?? $_SESSION['depart'] ?? '');
 $Arrivee = trim($_POST['input2'] ?? $_SESSION['arrivee'] ?? '');
 $date = trim($_POST['input3'] ?? $_SESSION['date'] ?? '');
-$transport = trim($_GET['transport'] ?? 'tout');
+
+/*
+    Ancien comportement avec l'onglet "Tout" :
+
+    $transport = trim($_GET['transport'] ?? 'tout');
+
+    Pour le moment, comme on masque "Tout", on met "covoiturage" par défaut.
+*/
+$transport = trim($_GET['transport'] ?? 'covoiturage');
+
+if ($transport === 'tout' || $transport === '') {
+    $transport = 'covoiturage';
+}
 
 $typeBusFilter = trim($_GET['typeBus'] ?? '');
 $trancheHoraire = trim($_GET['trancheHoraire'] ?? '');
@@ -90,7 +102,13 @@ function countByTransport(PDO $bdd, string $depart, string $arrivee, string $dat
     return (int) $stmt->fetchColumn();
 }
 
-$totalCount = countByTransport($bdd, $Depart, $Arrivee, $date, null, 'all');
+/*
+    Compteur de l'onglet "Tout".
+    Je le garde commenté pour que tu puisses le réactiver plus tard.
+
+    $totalCount = countByTransport($bdd, $Depart, $Arrivee, $date, null, 'all');
+*/
+
 $covoiturageCount = countByTransport($bdd, $Depart, $Arrivee, $date, 'covoiturage', 'carpool');
 $busCount = countByTransport($bdd, $Depart, $Arrivee, $date, 'bus', 'bus');
 
@@ -198,12 +216,19 @@ $queryParams = $_GET;
         <div class="trip-type-tabs">
             <?php
             $tabs = [
+                /*
+                    Onglet "Tout" commenté temporairement.
+                    Tu pourras le réactiver plus tard en décommentant ce bloc
+                    et aussi la variable $totalCount plus haut.
+
                 [
                     'key' => 'tout',
                     'label' => 'Tout',
                     'icon' => 'bi bi-grid-1x2-fill',
                     'count' => $totalCount,
                 ],
+                */
+
                 [
                     'key' => 'covoiturage',
                     'label' => 'Covoiturage',
@@ -222,7 +247,15 @@ $queryParams = $_GET;
                 $params = $queryParams;
                 $params['transport'] = $tab['key'];
                 $url = '?' . http_build_query($params);
-                $isActive = ($transport === $tab['key']) || ($transport === '' && $tab['key'] === 'tout');
+
+                /*
+                    Ancien test actif avec "Tout" :
+
+                    $isActive = ($transport === $tab['key']) || ($transport === '' && $tab['key'] === 'tout');
+
+                    Comme "Tout" est masqué, on garde seulement la comparaison simple.
+                */
+                $isActive = ($transport === $tab['key']);
                 ?>
                 <a
                     href="<?php echo htmlspecialchars($url); ?>"
