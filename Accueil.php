@@ -33,6 +33,9 @@ try {
     <link rel="stylesheet" href="https://unpkg.com/flickity@2/dist/flickity.min.css" />
     <script src="https://unpkg.com/flickity@2/dist/flickity.pkgd.min.js"></script>
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -345,6 +348,131 @@ try {
                 font-size: 11px !important;
             }
         }
+
+
+
+        .hero-slider-section {
+    position: relative;
+    background: #001b08;
+    overflow: visible !important;
+}
+
+.hero-slider-section .hero-swiper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.hero-slider-section .swiper-wrapper,
+.hero-slider-section .swiper-slide {
+    width: 100%;
+    height: 100%;
+}
+
+.hero-slider-section .hero-slide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.hero-slider-section .hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.62) 0%,
+        rgba(0, 0, 0, 0.35) 45%,
+        rgba(0, 0, 0, 0.18) 100%
+    );
+}
+
+.hero-slider-section .hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-slider-section .search-card-wrapper {
+    z-index: 10;
+}
+
+.hero-swiper-pagination {
+    z-index: 6;
+    bottom: 115px !important;
+}
+
+.hero-swiper-pagination .swiper-pagination-bullet {
+    width: 9px;
+    height: 9px;
+    background: #ffffff;
+    opacity: 0.65;
+}
+
+.hero-swiper-pagination .swiper-pagination-bullet-active {
+    width: 24px;
+    border-radius: 999px;
+    background: #018b01;
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .hero-swiper-pagination {
+        bottom: 18px !important;
+    }
+
+    .hero-slider-section .hero-overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.62) 0%,
+            rgba(0, 0, 0, 0.35) 55%,
+            rgba(0, 0, 0, 0.25) 100%
+        );
+    }
+}
+
+
+
+@media (min-width: 769px) {
+    .hero-section.hero-slider-section {
+        height: 560px !important;
+        min-height: 560px !important;
+        position: relative !important;
+        overflow: visible !important;
+    }
+
+    .hero-slider-section .hero-swiper,
+    .hero-slider-section .swiper-wrapper,
+    .hero-slider-section .swiper-slide,
+    .hero-slider-section .hero-slide {
+        height: 100% !important;
+    }
+
+    .hero-slider-section .hero-slide {
+        background-size: cover !important;
+        background-position: center center !important;
+    }
+
+    .hero-slider-section .search-card-wrapper {
+        position: absolute !important;
+        left: 50% !important;
+        bottom: -108px !important;
+        transform: translateX(-50%) !important;
+        width: min(1350px, calc(100% - 48px)) !important;
+        z-index: 20 !important;
+    }
+
+    .hero-slider-section + .home-main,
+    .home-main {
+        position: relative;
+        z-index: 1;
+    }
+}
     </style>
 </head>
 
@@ -352,23 +480,87 @@ try {
     <?php include 'includes/topbar.php'; ?>
     <?php include 'includes/header.php'; ?>
 
-    <section class="hero-section">
-        <div class="hero-overlay"></div>
+    <section class="hero-section hero-slider-section">
 
-        <div class="hero-content">
-            <h1 class="hero-title">
-                Profite jusqu'à -20% sur les billets de reservations !
-            </h1>
-            <p class="hero-subtitle">
-                REMISES EXCLUSIVES POUR LES MEMBRES !
-                <a href="connexion.php" class="hero-link">
-                    CONNECTEZ-VOUS / INSCRIVEZ-VOUS ICI
-                </a>
-            </p>
+    <div class="swiper hero-swiper">
+        <div class="swiper-wrapper">
+
+            <div
+                class="swiper-slide hero-slide"
+                style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80');">
+                
+                <div class="hero-overlay"></div>
+
+                <div class="absolute inset-x-0 top-[55px] md:top-[115px] lg:top-[130px] z-[5] mx-auto flex w-full max-w-[1100px] flex-col items-center justify-center gap-4 px-4 text-center">
+    <h1 class="m-0 text-center text-[30px] font-extrabold leading-tight text-white drop-shadow-lg sm:text-[38px] md:text-[46px] lg:text-[52px]">
+        Réservez votre voyage en quelques clics !
+    </h1>
+
+    <p class="m-0 max-w-[850px] text-center text-[13px] font-bold leading-relaxed text-white drop-shadow-md sm:text-[14px] md:text-[16px]">
+        BUS ET COVOITURAGE DISPONIBLES SELON VOTRE TRAJET.
+    </p>
+
+    <a
+        href="connexion.php"
+        class="inline-flex items-center justify-center rounded-xl bg-[#018b01] px-6 py-3 text-[13px] font-black text-white shadow-lg transition hover:bg-[#156f3e] hover:-translate-y-[1px] sm:text-[14px] md:px-8 md:text-[15px]">
+        Connectez-vous / Inscrivez-vous
+    </a>
+</div>
+            </div>
+
+            <div
+                class="swiper-slide hero-slide"
+                style="background-image: url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1600&q=80');">
+                
+                <div class="hero-overlay"></div>
+
+                <div class="absolute inset-x-0 top-[55px] md:top-[115px] lg:top-[130px] z-[5] mx-auto flex w-full max-w-[1100px] flex-col items-center justify-center gap-4 px-4 text-center">
+    <h1 class="m-0 text-center text-[30px] font-bold leading-tight text-white drop-shadow-lg sm:text-[38px] md:text-[46px] lg:text-[52px]">
+        Réservez votre voyage en quelques clics !
+    </h1>
+
+    <p class="m-0 max-w-[850px] text-center text-[13px] font-extrabold leading-relaxed text-white drop-shadow-md sm:text-[14px] md:text-[16px]">
+        BUS ET COVOITURAGE DISPONIBLES SELON VOTRE TRAJET.
+    </p>
+
+    <a
+        href="connexion.php"
+        class="inline-flex items-center justify-center rounded-full bg-[#018b01] px-6 py-3 text-[13px] font-black text-white shadow-lg transition hover:bg-[#156f3e] hover:-translate-y-[1px] sm:text-[14px] md:px-8 md:text-[15px]">
+        Connectez-vous / Inscrivez-vous
+    </a>
+</div>
+            </div>
+
+            <div
+                class="swiper-slide hero-slide"
+                style="background-image: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80');">
+                
+                <div class="hero-overlay"></div>
+
+              <div class="absolute inset-x-0 top-[55px] md:top-[115px] lg:top-[130px] z-[5] mx-auto flex w-full max-w-[1100px] flex-col items-center justify-center gap-4 px-4 text-center">
+    <h1 class="m-0 text-center text-[30px] font-bold leading-tight text-white drop-shadow-lg sm:text-[38px] md:text-[46px] lg:text-[52px]">
+       Proposez des trajets de covoiturage !
+    </h1>
+
+    <p class="m-0 max-w-[850px] text-center text-[13px] font-bold leading-relaxed text-white drop-shadow-md sm:text-[14px] md:text-[16px]">
+        CREEZ UN COMPTE ET DEVENEZ CHAUFFEUR.
+    </p>
+
+    <a
+        href="connexion.php"
+        class="inline-flex items-center justify-center rounded-full bg-[#018b01] px-6 py-3 text-[13px] font-black text-white shadow-lg transition hover:bg-[#156f3e] hover:-translate-y-[1px] sm:text-[14px] md:px-8 md:text-[15px]">
+       chauffeur covoiturage
+    </a>
+</div>
+            </div>
+
         </div>
 
-        <div class="search-card-wrapper hidden md:block shadow-md">
-            <h3 class="hero-search-title">Reserver votre voyage</h3>
+        <div class="swiper-pagination hero-swiper-pagination"></div>
+    </div>
+
+    <div class="search-card-wrapper hidden md:block shadow-md">
+            <!-- <h3 class="hero-search-title">Reserver votre voyage</h3> -->
 
             <div class="search-card">
                 <form action="listevoyageretour.php" method="post" class="search-form">
@@ -449,9 +641,9 @@ try {
 
         <section class="block md:hidden px-4 py-5 bg-white">
             <div class="w-full max-w-md mx-auto relative z-[5]">
-                <h3 class="text-center text-[20px] font-bold text-[#018b01] pb-3 leading-tight">
+                <!-- <h3 class="text-center text-[20px] font-bold text-[#018b01] pb-3 leading-tight">
                     Reserver votre voyage
-                </h3>
+                </h3> -->
 
                 <div class="bg-white/95 shadow-md px-4 py-5">
                     <form action="listevoyageretour.php" method="post" class="flex flex-col gap-5">
@@ -837,6 +1029,29 @@ try {
                 });
             }
         });
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        if (typeof Swiper !== 'undefined') {
+            new Swiper('.hero-swiper', {
+                spaceBetween: 0,
+                centeredSlides: true,
+                loop: true,
+                speed: 900,
+
+                autoplay: {
+                    delay: 3500,
+                    disableOnInteraction: false,
+                },
+
+                pagination: {
+                    el: '.hero-swiper-pagination',
+                    clickable: true,
+                },
+            });
+        }
+      });
     </script>
 
     <script src="Javascript/Accueil.js"></script>
