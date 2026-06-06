@@ -132,7 +132,7 @@ if (isset($destinations) && is_array($destinations)) {
                         <div
                             id="desktop_depart_autocomplete"
                             class="city-autocomplete"
-                            data-placeholder="Ville, gare, lieu">
+                            data-placeholder="Ville, lieu">
                         </div>
 
                         <input type="hidden" id="desktop_input1" name="input1">
@@ -146,7 +146,7 @@ if (isset($destinations) && is_array($destinations)) {
                         <div
                             id="desktop_destination_autocomplete"
                             class="city-autocomplete"
-                            data-placeholder="Ville, gare, lieu">
+                            data-placeholder="Ville, lieu">
                         </div>
 
                         <input type="hidden" id="desktop_input2" name="input2">
@@ -186,7 +186,7 @@ if (isset($destinations) && is_array($destinations)) {
 </section>
 
 <!-- FORMULAIRE MOBILE -->
-<section class="block md:hidden px-4 py-5 bg-white">
+<section class="mobile-search-section block md:hidden px-4 py-5 bg-white">
     <div class="w-full max-w-md mx-auto relative z-[5]">
         <div class="bg-white/95 shadow-md px-4 py-5">
             <form action="listevoyageretour.php" method="post" class="et-search-form flex flex-col gap-5">
@@ -217,35 +217,35 @@ if (isset($destinations) && is_array($destinations)) {
                 <div class="grid grid-cols-1 gap-4">
 
                     <div class="flex flex-col min-w-0 mobile-city-field">
-                        <label for="mobile_input1" class="mb-2 text-[#156f3e] text-[15px] font-extrabold flex items-center gap-2">
+                        <label for="mobile_input1" class="mb-2 text-[#156f3e] text-[15px] font-bold flex items-center gap-2">
                             <i class="bi bi-geo-alt text-[#18884c]"></i> DE :
                         </label>
 
                         <div
                             id="mobile_depart_autocomplete"
                             class="city-autocomplete"
-                            data-placeholder="Ville, gare, lieu">
+                            data-placeholder="Ville, lieu">
                         </div>
 
                         <input type="hidden" id="mobile_input1" name="input1">
                     </div>
 
                     <div class="flex flex-col min-w-0 mobile-city-field">
-                        <label for="mobile_input2" class="mb-2 text-[#156f3e] text-[15px] font-extrabold flex items-center gap-2">
+                        <label for="mobile_input2" class="mb-2 text-[#156f3e] text-[15px] font-bold flex items-center gap-2">
                             <i class="bi bi-geo-alt text-[#18884c]"></i> A :
                         </label>
 
                         <div
                             id="mobile_destination_autocomplete"
                             class="city-autocomplete"
-                            data-placeholder="Ville, gare, lieu">
+                            data-placeholder="Ville, lieu">
                         </div>
 
                         <input type="hidden" id="mobile_input2" name="input2">
                     </div>
 
                     <div class="flex flex-col min-w-0">
-                        <label for="mobile_depart_display" class="mb-2 text-[#156f3e] text-[15px] font-extrabold">
+                        <label for="mobile_depart_display" class="mb-2 text-[#156f3e] text-[15px] font-bold">
                             Date départ :
                         </label>
                         <input
@@ -253,12 +253,12 @@ if (isset($destinations) && is_array($destinations)) {
                             id="mobile_depart_display"
                             placeholder="jj/mm/aaaa"
                             readonly
-                            class="w-full h-[50px] rounded-[12px] border border-[#d3d7dc] px-3 text-[15px] font-bold text-[#156f3e] bg-white outline-none cursor-pointer">
+                            class="w-full h-[50px] rounded-[5px] border border-[#d3d7dc] px-3 text-[15px] font-bold text-[#156f3e] bg-white outline-none cursor-pointer">
                         <input type="hidden" id="mobile_depart_date" name="input3">
                     </div>
 
                     <div class="flex flex-col min-w-0">
-                        <label for="mobile_return_display" class="mb-2 text-[#156f3e] text-[15px] font-extrabold">
+                        <label for="mobile_return_display" class="mb-2 text-[#156f3e] text-[15px] font-bold">
                             Date retour :
                         </label>
                         <input
@@ -267,7 +267,7 @@ if (isset($destinations) && is_array($destinations)) {
                             placeholder="jj/mm/aaaa"
                             readonly
                             disabled
-                            class="w-full h-[50px] rounded-[12px] border border-[#d3d7dc] px-3 text-[15px] font-bold text-[#156f3e] bg-white outline-none cursor-pointer disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed">
+                            class="w-full h-[50px] rounded-[5px] border border-[#d3d7dc] px-3 text-[15px] font-bold text-[#156f3e] bg-white outline-none cursor-pointer disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed">
                         <input type="hidden" id="mobile_return_date" name="input4">
                     </div>
 
@@ -275,7 +275,7 @@ if (isset($destinations) && is_array($destinations)) {
                         <input
                             type="submit"
                             value="Valider"
-                            class="w-full h-[50px] rounded-[12px] border-0 bg-[#156f3e] text-white text-[15px] font-extrabold cursor-pointer">
+                            class="w-full h-[50px] rounded-[5px] border-0 bg-[#018b01] text-white text-[15px] font-bold cursor-pointer">
                     </div>
 
                 </div>
@@ -380,7 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const instance = autocomplete({
             container: config.container,
-            placeholder: config.placeholder || 'Ville, gare, lieu',
+            placeholder: config.placeholder || 'Ville, lieu',
             openOnFocus: true,
             detachedMediaQuery: '(max-width: 767px)',
 
@@ -463,28 +463,28 @@ document.addEventListener('DOMContentLoaded', function () {
         container: '#desktop_depart_autocomplete',
         hiddenInput: '#desktop_input1',
         sourceId: 'desktop_depart',
-        placeholder: 'Ville, gare, lieu'
+        placeholder: 'Ville, lieu depart'
     });
 
     initCityAutocomplete({
         container: '#desktop_destination_autocomplete',
         hiddenInput: '#desktop_input2',
         sourceId: 'desktop_destination',
-        placeholder: 'Ville, gare, lieu'
+        placeholder: 'Ville, lieu depart'
     });
 
     initCityAutocomplete({
         container: '#mobile_depart_autocomplete',
         hiddenInput: '#mobile_input1',
         sourceId: 'mobile_depart',
-        placeholder: 'Ville, gare, lieu'
+        placeholder: 'Ville, lieu depart'
     });
 
     initCityAutocomplete({
         container: '#mobile_destination_autocomplete',
         hiddenInput: '#mobile_input2',
         sourceId: 'mobile_destination',
-        placeholder: 'Ville, gare, lieu'
+        placeholder: 'Ville, lieu depart'
     });
 
     document.addEventListener('mousedown', function (event) {

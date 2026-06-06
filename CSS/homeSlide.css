@@ -517,3 +517,58 @@
         padding: 0 !important;
     }
 }
+
+
+
+
+/* ============================= */
+/* CORRECTIONS FORMULAIRE MOBILE */
+/* ============================= */
+
+@media (max-width: 767px) {
+    /* Mettre tous les labels mobile en noir */
+    .mobile-search-section label,
+    .mobile-search-section label span,
+    .mobile-search-section label i {
+        color: #000000 !important;
+    }
+
+    /* Dates départ / retour en noir */
+    .mobile-search-section label[for="mobile_depart_display"],
+    .mobile-search-section label[for="mobile_return_display"] {
+        color: #000000 !important;
+    }
+
+    /* Supprimer les icônes de recherche Algolia dans DE et A */
+    .mobile-search-section .mobile-city-field .aa-InputWrapperPrefix,
+    .mobile-search-section .mobile-city-field .aa-SubmitButton,
+    .mobile-search-section .mobile-city-field .aa-Label {
+        display: none !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        max-width: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Recaler le texte des champs après suppression de l’icône */
+    .mobile-search-section .mobile-city-field .aa-InputWrapper {
+        padding-left: 0 !important;
+    }
+
+    .mobile-search-section .mobile-city-field .aa-Input {
+        padding-left: 0 !important;
+        color: #061b3a !important;
+    }
+
+    /* Bouton Valider mobile même couleur que desktop */
+    .mobile-search-section input[type="submit"] {
+        background-color: #018b01 !important;
+        color: #ffffff !important;
+    }
+
+    .mobile-search-section input[type="submit"]:hover {
+        background-color: #156f3e !important;
+    }
+}
