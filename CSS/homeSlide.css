@@ -46,7 +46,8 @@
 }
 
 .hero-slider-section .search-card-wrapper {
-    z-index: 10;
+    z-index: 50 !important;
+    overflow: visible !important;
 }
 
 .hero-swiper-pagination {
@@ -83,8 +84,6 @@
     }
 }
 
-
-
 @media (min-width: 769px) {
     .hero-section.hero-slider-section {
         height: 560px !important;
@@ -111,12 +110,410 @@
         bottom: -108px !important;
         transform: translateX(-50%) !important;
         width: min(1350px, calc(100% - 48px)) !important;
-        z-index: 20 !important;
+        z-index: 80 !important;
+        overflow: visible !important;
     }
 
     .hero-slider-section + .home-main,
     .home-main {
         position: relative;
         z-index: 1;
+    }
+}
+
+/* ============================= */
+/* AUTOCOMPLETE EASYTRAVEL       */
+/* ============================= */
+
+.hero-section,
+.hero-slider-section,
+.search-card-wrapper,
+.search-card,
+.search-form,
+.search-fields,
+.field-group,
+.city-field-group {
+    overflow: visible !important;
+}
+
+.city-field-group {
+    position: relative;
+    min-width: 0;
+}
+
+.et-city-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.city-autocomplete {
+    width: 100%;
+    min-width: 0;
+    position: relative;
+}
+
+.city-autocomplete .aa-Autocomplete {
+    width: 100%;
+}
+
+/* Champ départ / destination desktop */
+.city-autocomplete .aa-Form {
+    width: 100%;
+    height: 58px !important;
+    min-height: 58px !important;
+    border: 1px solid #cfd6e4 !important;
+    border-radius: 4px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    padding: 0 14px !important;
+}
+
+.city-autocomplete .aa-Form:focus-within {
+    border-color: #018b01 !important;
+    box-shadow: 0 0 0 2px rgba(1, 139, 1, 0.12) !important;
+}
+
+.city-autocomplete .aa-InputWrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 !important;
+}
+
+.city-autocomplete .aa-InputWrapperPrefix,
+.city-autocomplete .aa-InputWrapperSuffix,
+.city-autocomplete .aa-Label,
+.city-autocomplete .aa-SubmitButton,
+.city-autocomplete .aa-ClearButton,
+.city-autocomplete .aa-LoadingIndicator {
+    display: none !important;
+}
+
+.city-autocomplete .aa-Input {
+    width: 100%;
+    height: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #061b3a !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+}
+
+.city-autocomplete .aa-Input::placeholder {
+    color: #a3a8bd !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+
+/* Panel desktop */
+.aa-Panel {
+    z-index: 999999 !important;
+    margin-top: 8px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.20) !important;
+}
+
+.aa-PanelLayout {
+    padding: 0 !important;
+}
+
+.aa-List {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.aa-Item {
+    padding: 0 !important;
+    cursor: pointer !important;
+}
+
+.aa-Item[aria-selected="true"] {
+    background: #f1f5f9 !important;
+}
+
+.et-aa-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    color: #4b5563;
+    font-size: 15px;
+    font-weight: 900;
+    background: #f7f7f7;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.et-aa-section-icon {
+    color: #7a7f86;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.et-aa-item {
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    color: #061b3a;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.et-aa-arrow {
+    flex-shrink: 0;
+    color: #5c6b82;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.et-aa-city {
+    color: #061b3a;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.et-aa-no-result {
+    padding: 16px 18px;
+    color: #5c6b82;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* Mobile : champ dans le formulaire */
+@media (max-width: 767px) {
+    .mobile-city-field .city-autocomplete .aa-Form {
+        height: 50px !important;
+        min-height: 50px !important;
+        border-radius: 12px !important;
+        border: 1px solid #d3d7dc !important;
+        background: #ffffff !important;
+        padding: 0 12px !important;
+    }
+
+    .mobile-city-field .city-autocomplete .aa-InputWrapper {
+        height: 100%;
+        display: flex;
+        align-items: center;
+    }
+
+    .mobile-city-field .city-autocomplete .aa-Input {
+        height: 48px !important;
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        color: #156f3e !important;
+    }
+}
+
+
+
+
+/* ============================= */
+/* MOBILE : MODE PLEIN ÉCRAN     */
+/* ============================= */
+
+.aa-DetachedContainer {
+    z-index: 999999 !important;
+    background: #ffffff !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    overflow-y: auto !important;
+}
+
+.aa-DetachedOverlay {
+    z-index: 999998 !important;
+    background: rgba(15, 23, 42, 0.25) !important;
+}
+
+/* Barre du haut avec le champ de recherche */
+.aa-DetachedFormContainer {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 18px 18px 14px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+/* Champ mobile façon FlixBus/BlaBlaCar */
+.aa-DetachedFormContainer .aa-Form {
+    flex: 1 !important;
+    width: auto !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: #eef2f7 !important;
+    box-shadow: none !important;
+    padding: 0 18px !important;
+    overflow: hidden !important;
+}
+
+.aa-DetachedFormContainer .aa-InputWrapper {
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 !important;
+}
+
+.aa-DetachedFormContainer .aa-InputWrapperPrefix,
+.aa-DetachedFormContainer .aa-InputWrapperSuffix,
+.aa-DetachedFormContainer .aa-SubmitButton,
+.aa-DetachedFormContainer .aa-ClearButton,
+.aa-DetachedFormContainer .aa-LoadingIndicator {
+    display: none !important;
+}
+
+.aa-DetachedFormContainer .aa-Input {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #061b3a !important;
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    line-height: 58px !important;
+}
+
+.aa-DetachedFormContainer .aa-Input::placeholder {
+    color: #5c6b82 !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+
+/* Bouton Cancel */
+.aa-DetachedCancelButton {
+    flex-shrink: 0 !important;
+    color: #061b3a !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+}
+
+/* Très important : le panneau doit commencer APRÈS le champ */
+.aa-DetachedContainer .aa-Panel {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+}
+
+.aa-DetachedContainer .aa-PanelLayout {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Titre Lieux populaires */
+.aa-DetachedContainer .et-aa-section-title {
+    position: relative !important;
+    z-index: 1 !important;
+    height: 52px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 0 24px !important;
+    color: #4b5563 !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    background: #f7f7f7 !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+.aa-DetachedContainer .et-aa-section-icon {
+    color: #7a7f86 !important;
+    font-size: 18px !important;
+}
+
+/* Liste mobile */
+.aa-DetachedContainer .aa-List {
+    padding: 0 20px 40px !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+}
+
+.aa-DetachedContainer .aa-Item {
+    padding: 0 !important;
+    margin: 0 !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    background: #ffffff !important;
+}
+
+.aa-DetachedContainer .aa-Item[aria-selected="true"] {
+    background: #f8fafc !important;
+}
+
+.aa-DetachedContainer .et-aa-item {
+    width: 100% !important;
+    min-height: 78px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 18px !important;
+    padding: 20px 0 !important;
+    border-bottom: none !important;
+    color: #061b3a !important;
+}
+
+.aa-DetachedContainer .et-aa-arrow {
+    flex-shrink: 0 !important;
+    color: #5c6b82 !important;
+    font-size: 32px !important;
+    font-weight: 300 !important;
+    line-height: 1 !important;
+}
+
+.aa-DetachedContainer .et-aa-city {
+    color: #061b3a !important;
+    font-size: 25px !important;
+    font-weight: 900 !important;
+    line-height: 1.2 !important;
+}
+
+/* Message aucun résultat */
+.aa-DetachedContainer .et-aa-no-result {
+    padding: 20px 24px !important;
+    color: #5c6b82 !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+
+
+@media (max-width: 767px) {
+    body:has(.aa-DetachedContainer) {
+        overflow: hidden;
+    }
+
+    .aa-DetachedContainer .aa-Source,
+    .aa-DetachedContainer .aa-SourceHeader,
+    .aa-DetachedContainer .aa-SourceFooter {
+        margin: 0 !important;
+        padding: 0 !important;
     }
 }
