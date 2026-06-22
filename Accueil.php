@@ -462,164 +462,199 @@ try {
     <?php include 'includes/footer.php'; ?>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            function setupBookingForm(formSelector, startDisplayId, endDisplayId, startHiddenId, endHiddenId) {
-                const form = document.querySelector(formSelector);
-                if (!form) return;
+    document.addEventListener('DOMContentLoaded', function() {
+        function setupBookingForm(formSelector, startDisplayId, endDisplayId, startHiddenId, endHiddenId) {
+            const form = document.querySelector(formSelector);
+            if (!form) return;
 
-                const startDisplay = document.getElementById(startDisplayId);
-                const endDisplay = document.getElementById(endDisplayId);
-                const startHidden = document.getElementById(startHiddenId);
-                const endHidden = document.getElementById(endHiddenId);
+            const startDisplay = document.getElementById(startDisplayId);
+            const endDisplay = document.getElementById(endDisplayId);
+            const startHidden = document.getElementById(startHiddenId);
+            const endHidden = document.getElementById(endHiddenId);
 
-                if (!startDisplay || !endDisplay || !startHidden || !endHidden) return;
+            if (!startDisplay || !endDisplay || !startHidden || !endHidden) return;
 
-                const radios = form.querySelectorAll('input[name="inlineRadioOptions"]');
-                let picker = null;
+            const radios = form.querySelectorAll('input[name="inlineRadioOptions"]');
+            let picker = null;
 
-                function getTripMode() {
-                    const checked = form.querySelector('input[name="inlineRadioOptions"]:checked');
-                    return checked ? checked.value : 'option1';
-                }
-
-                function clearDates() {
-                    startDisplay.value = '';
-                    endDisplay.value = '';
-                    startHidden.value = '';
-                    endHidden.value = '';
-                }
-
-                function createPicker(singleMode = true) {
-                    if (picker) {
-                        picker.destroy();
-                    }
-
-                    const isMobile = window.matchMedia('(max-width: 768px)').matches;
-
-                    picker = new Litepicker({
-                        element: startDisplay,
-                        elementEnd: singleMode ? null : endDisplay,
-                        singleMode: singleMode,
-
-                        numberOfMonths: isMobile ? 1 : 2,
-                        numberOfColumns: isMobile ? 1 : 2,
-
-                        autoApply: true,
-                        minDate: new Date(),
-                        lang: 'fr-FR',
-                        format: 'DD/MM/YYYY',
-
-                        dropdowns: {
-                            minYear: new Date().getFullYear(),
-                            maxYear: new Date().getFullYear() + 2,
-                            months: true,
-                            years: true
-                        },
-
-                        setup: (pickerInstance) => {
-                            pickerInstance.on('selected', (date1, date2) => {
-                                if (date1) {
-                                    startDisplay.value = date1.format('DD/MM/YYYY');
-                                    startHidden.value = date1.format('YYYY-MM-DD');
-                                }
-
-                                if (!singleMode && date2) {
-                                    endDisplay.value = date2.format('DD/MM/YYYY');
-                                    endHidden.value = date2.format('YYYY-MM-DD');
-                                }
-
-                                if (singleMode) {
-                                    endDisplay.value = '';
-                                    endHidden.value = '';
-                                }
-                            });
-                        }
-                    });
-                }
-
-                function updateMode(initialLoad = false) {
-                    const isRoundTrip = getTripMode() === 'option2';
-
-                    if (!initialLoad) {
-                        clearDates();
-                    }
-
-                    if (isRoundTrip) {
-                        endDisplay.disabled = false;
-                        createPicker(false);
-                    } else {
-                        endDisplay.disabled = true;
-                        endDisplay.value = '';
-                        endHidden.value = '';
-                        createPicker(true);
-                    }
-                }
-
-                radios.forEach((radio) => {
-                    radio.addEventListener('change', function() {
-                        updateMode(false);
-                    });
-                });
-
-                window.addEventListener('resize', function() {
-                    updateMode(true);
-                });
-
-                form.addEventListener('submit', function(e) {
-                    const isRoundTrip = getTripMode() === 'option2';
-                    const depart = form.querySelector('select[name="input1"]');
-                    const arrivee = form.querySelector('select[name="input2"]');
-
-                    if (!depart || !depart.value) {
-                        e.preventDefault();
-                        alert('Veuillez sélectionner une ville de départ.');
-                        return;
-                    }
-
-                    if (!arrivee || !arrivee.value) {
-                        e.preventDefault();
-                        alert('Veuillez sélectionner une ville d’arrivée.');
-                        return;
-                    }
-
-                    if (depart.value === arrivee.value) {
-                        e.preventDefault();
-                        alert('La ville de départ et la ville d’arrivée doivent être différentes.');
-                        return;
-                    }
-
-                    if (!startHidden.value) {
-                        e.preventDefault();
-                        alert('Veuillez sélectionner une date de départ.');
-                        return;
-                    }
-
-                    if (isRoundTrip && !endHidden.value) {
-                        e.preventDefault();
-                        alert('Veuillez sélectionner une date de retour.');
-                    }
-                });
-
-                updateMode(true);
+            function normalizeCity(value) {
+                return String(value || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .trim();
             }
 
-            setupBookingForm(
-                '.search-card form',
-                'desktop_depart_display',
-                'desktop_return_display',
-                'desktop_depart_date',
-                'desktop_return_date'
-            );
+            function getTripMode() {
+                const checked = form.querySelector('input[name="inlineRadioOptions"]:checked');
+                return checked ? checked.value : 'option1';
+            }
 
-            setupBookingForm(
-                'section.block.md\\:hidden form',
-                'mobile_depart_display',
-                'mobile_return_display',
-                'mobile_depart_date',
-                'mobile_return_date'
-            );
-        });
-    </script>
+            function clearDates() {
+                startDisplay.value = '';
+                endDisplay.value = '';
+                startHidden.value = '';
+                endHidden.value = '';
+            }
+
+            function createPicker(singleMode = true) {
+                if (picker) {
+                    picker.destroy();
+                }
+
+                const isMobile = window.matchMedia('(max-width: 768px)').matches;
+
+                picker = new Litepicker({
+                    element: startDisplay,
+                    elementEnd: singleMode ? null : endDisplay,
+                    singleMode: singleMode,
+
+                    numberOfMonths: isMobile ? 1 : 2,
+                    numberOfColumns: isMobile ? 1 : 2,
+
+                    autoApply: true,
+                    minDate: new Date(),
+                    lang: 'fr-FR',
+                    format: 'DD/MM/YYYY',
+
+                    dropdowns: {
+                        minYear: new Date().getFullYear(),
+                        maxYear: new Date().getFullYear() + 2,
+                        months: true,
+                        years: true
+                    },
+
+                    setup: (pickerInstance) => {
+                        pickerInstance.on('selected', (date1, date2) => {
+                            if (date1) {
+                                startDisplay.value = date1.format('DD/MM/YYYY');
+                                startHidden.value = date1.format('YYYY-MM-DD');
+                            }
+
+                            if (!singleMode && date2) {
+                                endDisplay.value = date2.format('DD/MM/YYYY');
+                                endHidden.value = date2.format('YYYY-MM-DD');
+                            }
+
+                            if (singleMode) {
+                                endDisplay.value = '';
+                                endHidden.value = '';
+                            }
+                        });
+                    }
+                });
+            }
+
+            function updateMode(initialLoad = false) {
+                const isRoundTrip = getTripMode() === 'option2';
+
+                if (!initialLoad) {
+                    clearDates();
+                }
+
+                if (isRoundTrip) {
+                    endDisplay.disabled = false;
+                    createPicker(false);
+                } else {
+                    endDisplay.disabled = true;
+                    endDisplay.value = '';
+                    endHidden.value = '';
+                    createPicker(true);
+                }
+            }
+
+            radios.forEach((radio) => {
+                radio.addEventListener('change', function() {
+                    updateMode(false);
+                });
+            });
+
+            window.addEventListener('resize', function() {
+                updateMode(true);
+            });
+
+            form.addEventListener('submit', function(e) {
+                const isRoundTrip = getTripMode() === 'option2';
+
+                /*
+                    IMPORTANT :
+                    Dans homeSlide.php, les villes ne sont plus des <select>.
+                    Ce sont maintenant des input hidden alimentés par Algolia Autocomplete.
+                */
+                const departHidden = form.querySelector('input[name="input1"]');
+                const arriveeHidden = form.querySelector('input[name="input2"]');
+
+                const autocompleteInputs = form.querySelectorAll('.city-autocomplete .aa-Input');
+
+                const departVisible = autocompleteInputs[0] || null;
+                const arriveeVisible = autocompleteInputs[1] || null;
+
+                const depart = (
+                    departHidden?.value ||
+                    departVisible?.value ||
+                    ''
+                ).trim();
+
+                const arrivee = (
+                    arriveeHidden?.value ||
+                    arriveeVisible?.value ||
+                    ''
+                ).trim();
+
+                if (departHidden) departHidden.value = depart;
+                if (arriveeHidden) arriveeHidden.value = arrivee;
+
+                if (!depart) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner une ville de départ.');
+                    return;
+                }
+
+                if (!arrivee) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner une ville d’arrivée.');
+                    return;
+                }
+
+                if (normalizeCity(depart) === normalizeCity(arrivee)) {
+                    e.preventDefault();
+                    alert('La ville de départ et la ville d’arrivée doivent être différentes.');
+                    return;
+                }
+
+                if (!startHidden.value) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner une date de départ.');
+                    return;
+                }
+
+                if (isRoundTrip && !endHidden.value) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner une date de retour.');
+                    return;
+                }
+            });
+
+            updateMode(true);
+        }
+
+        setupBookingForm(
+            '.search-card form',
+            'desktop_depart_display',
+            'desktop_return_display',
+            'desktop_depart_date',
+            'desktop_return_date'
+        );
+
+        setupBookingForm(
+            '.mobile-search-section form',
+            'mobile_depart_display',
+            'mobile_return_display',
+            'mobile_depart_date',
+            'mobile_return_date'
+        );
+    });
+</script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
