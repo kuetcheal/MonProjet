@@ -22,6 +22,27 @@ try {
     $destinations = [];
 }
 
+/* =========================================================
+   Liste des villes pour l'autocomplétion (même logique que homeSlide.php)
+   ========================================================= */
+$autocompleteDestinations = [];
+$seenCities = [];
+
+foreach ($destinations as $donnee) {
+    if (!empty($donnee['Nom_ville'])) {
+        $ville = trim($donnee['Nom_ville']);
+        $key = mb_strtolower($ville, 'UTF-8');
+
+        if (!isset($seenCities[$key])) {
+            $autocompleteDestinations[] = [
+                'ville' => $ville
+            ];
+
+            $seenCities[$key] = true;
+        }
+    }
+}
+
 function e($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -60,16 +81,36 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/litepicker/dist/css/litepicker.css" />
 <script src="https://cdn.jsdelivr.net/npm/litepicker/dist/bundle.js"></script>
 
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@algolia/autocomplete-theme-classic@1.19.8/dist/theme.min.css"
+/>
+
 <style>
     body.secondary-filter-open {
         overflow: hidden;
     }
 
+    /* =========================================================
+       CONTENEUR
+       ========================================================= */
     .compact-search-ui {
         width: 100%;
         max-width: 1280px;
         margin: 0 auto;
         padding: 0 16px;
+        box-sizing: border-box;
+        color: #000000;
+
+        /* Couleurs de l'autocomplétion : noir au lieu du violet par défaut */
+        --aa-primary-color-rgb: 0, 0, 0;
+        --aa-icon-color-rgb: 0, 0, 0;
+        --aa-text-color-rgb: 0, 0, 0;
+    }
+
+    .compact-search-ui *,
+    .compact-search-ui *::before,
+    .compact-search-ui *::after {
         box-sizing: border-box;
     }
 
@@ -85,12 +126,15 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         display: none;
     }
 
+    /* =========================================================
+       CARTE DU FORMULAIRE (comme la page d'accueil)
+       ========================================================= */
     .compact-search-ui .secondary-filter-card {
         background: #ffffff;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
-        border-radius: 22px;
-        padding: 18px;
+        border: none;
+        border-radius: 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        padding: 26px 32px 32px;
         margin-bottom: 22px;
     }
 
@@ -98,75 +142,89 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         width: 100%;
     }
 
+    /* Aller simple / Aller-Retour */
     .compact-search-ui .secondary-trip-options {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 32px;
         flex-wrap: wrap;
-        margin-bottom: 16px;
+        margin-bottom: 24px;
     }
 
     .compact-search-ui .secondary-trip-option {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
-        border: 1px solid #dbe3ea;
-        border-radius: 999px;
+        gap: 10px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        font-size: 17px;
         font-weight: 700;
-        color: #064e3b;
+        color: #000000;
         cursor: pointer;
-        background: #ffffff;
-        transition: 0.2s ease;
-    }
-
-    .compact-search-ui .secondary-trip-option:hover {
-        border-color: #15803d;
-        background: #f0fdf4;
     }
 
     .compact-search-ui .secondary-trip-option input {
-        accent-color: #15803d;
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: #018b01;
+        cursor: pointer;
     }
 
+    /* Grille des champs */
     .compact-search-ui .secondary-search-fields {
         display: grid;
-        grid-template-columns: 1.1fr 1.1fr 1fr 1fr auto;
-        gap: 14px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 18px;
         align-items: end;
     }
 
     .compact-search-ui .secondary-field-group {
         display: flex;
         flex-direction: column;
-        gap: 7px;
+        gap: 10px;
         min-width: 0;
     }
 
     .compact-search-ui .secondary-field-group label {
-        font-size: 14px;
-        font-weight: 800;
-        color: #06612f;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        color: #000000;
     }
 
-    .compact-search-ui .secondary-field-group select,
+    .compact-search-ui .secondary-field-group label i {
+        color: #000000;
+        font-size: 16px;
+    }
+
+    /* Champs dates */
     .compact-search-ui .secondary-field-group input[type="text"] {
         width: 100%;
-        height: 52px;
-        border: 1px solid #cfd8e3;
-        border-radius: 14px;
-        padding: 0 14px;
+        height: 56px;
+        border: 1px solid #d3d7dc;
+        border-radius: 2px;
+        padding: 0 16px;
+        font-size: 16px;
         font-weight: 700;
-        color: #064e3b;
+        color: #000000;
         background: #ffffff;
         outline: none;
-        transition: 0.2s ease;
+        box-shadow: none;
+        transition: border-color 0.2s ease;
     }
 
-    .compact-search-ui .secondary-field-group select:focus,
+    .compact-search-ui .secondary-field-group input[type="text"]::placeholder {
+        color: #9ca3af;
+        font-weight: 700;
+    }
+
     .compact-search-ui .secondary-field-group input[type="text"]:focus {
-        border-color: #15803d;
-        box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.12);
+        border-color: #6b7280;
     }
 
     .compact-search-ui .secondary-field-group input:disabled {
@@ -175,8 +233,208 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         cursor: not-allowed;
     }
 
+    /* =========================================================
+       CHAMPS VILLE (autocomplétion) : un seul cadre, pas de bordure intérieure
+       ========================================================= */
+    #secondaryFilterWrapper .secondary-city-autocomplete {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-Autocomplete {
+        width: 100%;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-Form {
+        height: 56px;
+        margin: 0;
+        border: 1px solid #d3d7dc !important;
+        border-radius: 2px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-Form:focus-within {
+        border-color: #6b7280 !important;
+        box-shadow: none !important;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-InputWrapperPrefix {
+        display: none !important;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-InputWrapper,
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-InputWrapperSuffix {
+        height: 100% !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-InputWrapper {
+        padding-left: 16px !important;
+    }
+
+    /* Supprime la bordure arrondie à l'intérieur du champ */
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-Input {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-Input::placeholder {
+        font-weight: 700;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-ClearButton {
+        color: #000000;
+    }
+
+    /* Mobile : bouton qui ouvre la recherche plein écran */
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-DetachedSearchButton {
+        width: 100%;
+        height: 56px;
+        margin: 0;
+        padding: 0 16px;
+        border: 1px solid #d3d7dc !important;
+        border-radius: 2px !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        font-size: 16px;
+        font-weight: 700;
+        color: #000000;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-DetachedSearchButtonIcon {
+        color: #000000;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-DetachedSearchButtonQuery {
+        color: #000000;
+        font-weight: 700;
+    }
+
+    #secondaryFilterWrapper .secondary-city-autocomplete .aa-DetachedSearchButtonPlaceholder {
+        font-weight: 700;
+    }
+
+    /* =========================================================
+       LISTE DES SUGGESTIONS (desktop + mobile plein écran)
+       ========================================================= */
+    .secondary-aa-panel,
+    .secondary-aa-detached {
+        --aa-primary-color-rgb: 0, 0, 0;
+        --aa-icon-color-rgb: 0, 0, 0;
+        --aa-text-color-rgb: 0, 0, 0;
+        --aa-selected-color-rgb: 0, 0, 0;
+        --aa-selected-color-alpha: 0.06;
+    }
+
+    .secondary-aa-panel {
+        border: 1px solid #d3d7dc;
+        border-radius: 2px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .aa-DetachedContainer.secondary-aa-detached .aa-Form {
+        border: 1px solid #d3d7dc !important;
+        border-radius: 2px !important;
+        box-shadow: none !important;
+    }
+
+    .aa-DetachedContainer.secondary-aa-detached .aa-Form:focus-within {
+        border-color: #6b7280 !important;
+    }
+
+    /* Mobile plein écran : pas de bordure arrondie à l'intérieur du champ */
+    .aa-DetachedContainer.secondary-aa-detached .aa-InputWrapper,
+    .aa-DetachedContainer.secondary-aa-detached .aa-InputWrapperSuffix {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .aa-DetachedContainer.secondary-aa-detached .aa-Input {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+    }
+
+    .secondary-aa-detached .aa-DetachedCancelButton {
+        color: #000000;
+        font-weight: 700;
+    }
+
+    .secondary-aa-panel .et-aa-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px 6px;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #000000;
+    }
+
+    .secondary-aa-panel .et-aa-section-icon {
+        color: #000000;
+    }
+
+    .secondary-aa-panel .et-aa-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 2px;
+        font-weight: 700;
+        color: #000000;
+    }
+
+    .secondary-aa-panel .et-aa-arrow {
+        color: #000000;
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .secondary-aa-panel .et-aa-no-result {
+        padding: 12px;
+        font-weight: 700;
+        color: #000000;
+    }
+
+    /* =========================================================
+       BOUTON VALIDER (seul élément en vert)
+       ========================================================= */
     .compact-search-ui .secondary-submit-group {
-        min-width: 145px;
+        min-width: 0;
     }
 
     .compact-search-ui .secondary-fake-label {
@@ -184,22 +442,26 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
     }
 
     .compact-search-ui .secondary-submit-btn {
-        height: 52px;
+        width: 100%;
+        height: 56px;
         border: none;
-        border-radius: 14px;
-        background: #15803d;
-        color: white;
-        font-weight: 900;
+        border-radius: 2px;
+        background: #018b01;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 700;
         cursor: pointer;
-        transition: 0.2s ease;
         padding: 0 24px;
+        transition: background 0.2s ease;
     }
 
     .compact-search-ui .secondary-submit-btn:hover {
-        background: #166534;
-        transform: translateY(-1px);
+        background: #156f3e;
     }
 
+    /* =========================================================
+       CALENDRIER (Litepicker)
+       ========================================================= */
     .litepicker {
         font-family: 'Inter', Arial, sans-serif;
         background: transparent !important;
@@ -246,6 +508,9 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         color: green !important;
     }
 
+    /* =========================================================
+       TABLETTE
+       ========================================================= */
     @media (max-width: 1024px) {
         .compact-search-ui .secondary-search-fields {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -256,6 +521,9 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         }
     }
 
+    /* =========================================================
+       MOBILE
+       ========================================================= */
     @media (max-width: 768px) {
         .compact-search-ui {
             padding: 0 10px;
@@ -269,10 +537,10 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             gap: 12px;
             background: #ffffff;
             border: 1px solid #e5e7eb;
-            border-radius: 18px;
+            border-radius: 2px;
             padding: 13px 13px;
             margin-bottom: 12px;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
             position: sticky;
             top: 0;
             z-index: 70;
@@ -288,7 +556,7 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             align-items: center;
             gap: 8px;
             min-width: 0;
-            color: #111827;
+            color: #000000;
             font-size: 15px;
             font-weight: 900;
             line-height: 1.2;
@@ -309,7 +577,7 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             width: 4px;
             height: 4px;
             border-radius: 999px;
-            background: #15803d;
+            background: #000000;
             display: block;
             margin-top: 2px;
         }
@@ -318,20 +586,20 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             margin-top: 5px;
             font-size: 12px;
             font-weight: 700;
-            color: #64748b;
+            color: #000000;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .secondary-modify-btn {
-            border: 2px solid #15803d;
+            border: 1px solid #000000;
             background: #ffffff;
-            color: #15803d;
-            border-radius: 999px;
+            color: #000000;
+            border-radius: 2px;
             padding: 9px 13px;
             font-size: 13px;
-            font-weight: 900;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -371,7 +639,7 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         .secondary-mobile-panel-title {
             font-size: 18px;
             font-weight: 900;
-            color: #0f172a;
+            color: #000000;
         }
 
         .secondary-close-btn {
@@ -379,11 +647,11 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             height: 38px;
             border-radius: 999px;
             border: 1px solid #e5e7eb;
-            background: #f8fafc;
+            background: #ffffff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #0f172a;
+            color: #000000;
             font-size: 22px;
             line-height: 1;
         }
@@ -396,7 +664,7 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             z-index: 1000 !important;
             max-height: 88vh !important;
             overflow-y: auto !important;
-            border-radius: 26px 26px 0 0 !important;
+            border-radius: 18px 18px 0 0 !important;
             padding: 0 18px 22px !important;
             margin: 0 !important;
             transform: translateY(105%);
@@ -410,26 +678,36 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         }
 
         .compact-search-ui .secondary-trip-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
+            gap: 24px;
+            margin-bottom: 18px;
         }
 
         .compact-search-ui .secondary-trip-option {
-            justify-content: center;
-            padding: 12px 10px;
-            font-size: 13px;
+            font-size: 15px;
+        }
+
+        .compact-search-ui .secondary-trip-option input {
+            width: 18px;
+            height: 18px;
         }
 
         .compact-search-ui .secondary-search-fields {
             grid-template-columns: 1fr;
-            gap: 14px;
+            gap: 16px;
+        }
+
+        .compact-search-ui .secondary-field-group label {
+            font-size: 15px;
+        }
+
+        .compact-search-ui .secondary-field-group input[type="text"],
+        #secondaryFilterWrapper .secondary-city-autocomplete .aa-Form,
+        #secondaryFilterWrapper .secondary-city-autocomplete .aa-DetachedSearchButton {
+            height: 50px;
         }
 
         .compact-search-ui .secondary-submit-group {
             grid-column: auto;
-            min-width: 0;
             margin-top: 4px;
         }
 
@@ -438,10 +716,8 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         }
 
         .compact-search-ui .secondary-submit-btn {
-            width: 100%;
-            height: 54px;
-            border-radius: 16px;
-            margin-top: 6px;
+            height: 50px;
+            font-size: 15px;
         }
 
         .litepicker {
@@ -583,53 +859,47 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
                         name="inlineRadioOptions"
                         value="option2"
                         <?= ($tripType === 'option2') ? 'checked' : ''; ?>>
-                    <span>Aller-retour</span>
+                    <span>Aller-Retour</span>
                 </label>
             </div>
 
             <div class="secondary-search-fields">
+                <!-- VILLE DE DÉPART : autocomplétion + champ caché envoyé au serveur -->
                 <div class="secondary-field-group">
                     <label for="secondaryInput1">
-                        <i class="bi bi-geo-alt"></i> De :
+                        <i class="bi bi-geo-alt"></i> Départ
                     </label>
 
-                    <select id="secondaryInput1" name="input1">
-                        <?php if (empty($destinations)): ?>
-                            <option value="">Aucune destination</option>
-                        <?php endif; ?>
+                    <div
+                        id="secondary_depart_autocomplete"
+                        class="secondary-city-autocomplete"
+                        data-placeholder="Ville, lieu de départ">
+                    </div>
 
-                        <?php foreach ($destinations as $destinationItem): ?>
-                            <?php $destination = $destinationItem['Nom_ville']; ?>
-
-                            <option
-                                value="<?= e($destination); ?>"
-                                <?= ($departValue === $destination) ? 'selected' : ''; ?>>
-                                <?= e($destination); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <input
+                        type="hidden"
+                        id="secondaryInput1"
+                        name="input1"
+                        value="<?= e($departValue); ?>">
                 </div>
 
+                <!-- VILLE D'ARRIVÉE : autocomplétion + champ caché envoyé au serveur -->
                 <div class="secondary-field-group">
                     <label for="secondaryInput2">
-                        <i class="bi bi-geo-alt"></i> À :
+                        <i class="bi bi-geo-alt"></i> Destination
                     </label>
 
-                    <select id="secondaryInput2" name="input2">
-                        <?php if (empty($destinations)): ?>
-                            <option value="">Aucune destination</option>
-                        <?php endif; ?>
+                    <div
+                        id="secondary_destination_autocomplete"
+                        class="secondary-city-autocomplete"
+                        data-placeholder="Ville, lieu d’arrivée">
+                    </div>
 
-                        <?php foreach ($destinations as $destinationItem): ?>
-                            <?php $destination = $destinationItem['Nom_ville']; ?>
-
-                            <option
-                                value="<?= e($destination); ?>"
-                                <?= ($arriveeValue === $destination) ? 'selected' : ''; ?>>
-                                <?= e($destination); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <input
+                        type="hidden"
+                        id="secondaryInput2"
+                        name="input2"
+                        value="<?= e($arriveeValue); ?>">
                 </div>
 
                 <div class="secondary-field-group">
@@ -679,6 +949,15 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
 </div>
 
 <script>
+    window.secondaryFilterDestinations = <?= json_encode(
+        $autocompleteDestinations,
+        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+    ) ?: '[]' ?>;
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@algolia/autocomplete-js@1.19.8/dist/umd/index.production.js"></script>
+
+<script>
     document.addEventListener('DOMContentLoaded', function() {
         const wrapper = document.getElementById('secondaryFilterWrapper');
         const openBtn = document.getElementById('openSecondaryFilter');
@@ -686,8 +965,26 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         const overlay = document.getElementById('secondaryFilterOverlay');
         const panel = document.getElementById('secondaryFilterPanel');
 
+        const autocompleteInstances = [];
+
         function isMobile() {
             return window.matchMedia('(max-width: 768px)').matches;
+        }
+
+        function normalizeText(value) {
+            return String(value || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[̀-ͯ]/g, '')
+                .trim();
+        }
+
+        function closeAllAutocompletes() {
+            autocompleteInstances.forEach(function(entry) {
+                if (entry.instance && typeof entry.instance.setIsOpen === 'function') {
+                    entry.instance.setIsOpen(false);
+                }
+            });
         }
 
         function openPanel() {
@@ -707,6 +1004,8 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
 
         function closePanel() {
             if (!wrapper) return;
+
+            closeAllAutocompletes();
 
             wrapper.classList.remove('is-open');
             document.body.classList.remove('secondary-filter-open');
@@ -733,11 +1032,220 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
         }
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closePanel();
+            if (e.key !== 'Escape') return;
+
+            // Échap dans un champ ville : on ferme seulement la liste des suggestions,
+            // pas tout le panneau de recherche.
+            const target = e.target;
+            if (target && typeof target.closest === 'function' &&
+                target.closest('.aa-Form, .aa-DetachedContainer, .secondary-city-autocomplete')) {
+                return;
             }
+
+            closePanel();
         });
 
+        /* =========================================================
+           AUTOCOMPLÉTION DES VILLES (même fonctionnement que homeSlide.php)
+           ========================================================= */
+        function setupSecondaryCityAutocomplete() {
+            if (!window['@algolia/autocomplete-js']) {
+                console.error('Algolia Autocomplete.js n’est pas chargé.');
+                return;
+            }
+
+            const { autocomplete } = window['@algolia/autocomplete-js'];
+
+            const destinations = Array.isArray(window.secondaryFilterDestinations)
+                ? window.secondaryFilterDestinations
+                : [];
+
+            const popularCityNames = [
+                'Yaounde',
+                'Douala',
+                'Bafoussam',
+                'Buea',
+                'Bamenda',
+                'Kribi'
+            ];
+
+            function getPopularDestinations() {
+                const results = [];
+
+                popularCityNames.forEach(function(cityName) {
+                    const found = destinations.find(function(item) {
+                        return normalizeText(item.ville) === normalizeText(cityName);
+                    });
+
+                    results.push(found || { ville: cityName });
+                });
+
+                return results;
+            }
+
+            function searchDestinations(query) {
+                const normalizedQuery = normalizeText(query);
+
+                if (!normalizedQuery) {
+                    return getPopularDestinations();
+                }
+
+                const startsWithResults = [];
+                const containsResults = [];
+
+                destinations.forEach(function(item) {
+                    const normalizedVille = normalizeText(item.ville);
+
+                    if (normalizedVille.startsWith(normalizedQuery)) {
+                        startsWithResults.push(item);
+                    } else if (normalizedVille.includes(normalizedQuery)) {
+                        containsResults.push(item);
+                    }
+                });
+
+                return startsWithResults.concat(containsResults).slice(0, 10);
+            }
+
+            function closeOtherAutocompletes(currentContainer) {
+                autocompleteInstances.forEach(function(entry) {
+                    if (entry.container !== currentContainer && entry.instance && typeof entry.instance.setIsOpen === 'function') {
+                        entry.instance.setIsOpen(false);
+                    }
+                });
+            }
+
+            function initCityAutocomplete(config) {
+                const containerElement = document.querySelector(config.container);
+                const hiddenInput = document.querySelector(config.hiddenInput);
+
+                if (!containerElement || !hiddenInput) {
+                    return;
+                }
+
+                const instance = autocomplete({
+                    container: config.container,
+                    placeholder: config.placeholder || containerElement.dataset.placeholder || 'Ville, lieu',
+                    openOnFocus: true,
+                    detachedMediaQuery: '(max-width: 767px)',
+
+                    classNames: {
+                        panel: 'secondary-aa-panel',
+                        detachedContainer: 'secondary-aa-detached'
+                    },
+
+                    // Textes des boutons en français (sinon "Cancel", "Clear"...)
+                    translations: {
+                        detachedCancelButtonText: 'Annuler',
+                        clearButtonTitle: 'Effacer',
+                        detachedSearchButtonTitle: 'Rechercher',
+                        submitButtonTitle: 'Rechercher'
+                    },
+
+                    // Pré-remplit le champ avec la ville déjà recherchée
+                    initialState: {
+                        query: hiddenInput.value || ''
+                    },
+
+                    onStateChange({ state }) {
+                        hiddenInput.value = state.query || '';
+                    },
+
+                    getSources({ query }) {
+                        const isPopularMode = normalizeText(query) === '';
+
+                        return [
+                            {
+                                sourceId: config.sourceId,
+
+                                getItems() {
+                                    return searchDestinations(query);
+                                },
+
+                                getItemInputValue({ item }) {
+                                    return item.ville;
+                                },
+
+                                onSelect({ item, setQuery, setIsOpen }) {
+                                    hiddenInput.value = item.ville;
+                                    setQuery(item.ville);
+                                    setIsOpen(false);
+                                },
+
+                                templates: {
+                                    header({ html }) {
+                                        return html`
+                                            <div class="et-aa-section-title">
+                                                <span class="et-aa-section-icon">▥</span>
+                                                <span>${isPopularMode ? 'Lieux populaires' : 'Résultats'}</span>
+                                            </div>
+                                        `;
+                                    },
+
+                                    item({ item, html }) {
+                                        return html`
+                                            <div class="et-aa-item">
+                                                <span class="et-aa-arrow">›</span>
+                                                <span class="et-aa-city">${item.ville}</span>
+                                            </div>
+                                        `;
+                                    },
+
+                                    noResults({ html }) {
+                                        return html`
+                                            <div class="et-aa-no-result">
+                                                Aucune destination trouvée
+                                            </div>
+                                        `;
+                                    }
+                                }
+                            }
+                        ];
+                    }
+                });
+
+                autocompleteInstances.push({
+                    container: containerElement,
+                    instance: instance
+                });
+
+                containerElement.addEventListener('focusin', function() {
+                    closeOtherAutocompletes(containerElement);
+                });
+
+                containerElement.addEventListener('mousedown', function() {
+                    closeOtherAutocompletes(containerElement);
+                });
+            }
+
+            initCityAutocomplete({
+                container: '#secondary_depart_autocomplete',
+                hiddenInput: '#secondaryInput1',
+                sourceId: 'secondary_depart',
+                placeholder: 'Ville, lieu de départ'
+            });
+
+            initCityAutocomplete({
+                container: '#secondary_destination_autocomplete',
+                hiddenInput: '#secondaryInput2',
+                sourceId: 'secondary_destination',
+                placeholder: 'Ville, lieu d’arrivée'
+            });
+
+            // Clic en dehors des champs ville : on ferme les listes de suggestions
+            document.addEventListener('mousedown', function(event) {
+                const clickedInsideAutocomplete = event.target.closest('.secondary-city-autocomplete');
+                const clickedInsidePanel = event.target.closest('.aa-Panel');
+                const clickedInsideDetached = event.target.closest('.aa-DetachedContainer');
+
+                if (!clickedInsideAutocomplete && !clickedInsidePanel && !clickedInsideDetached) {
+                    closeAllAutocompletes();
+                }
+            });
+        }
+
+        /* =========================================================
+           FORMULAIRE : dates (Litepicker) + vérifications avant envoi
+           ========================================================= */
         function setupSecondaryBookingForm() {
             const form = document.getElementById('secondaryBookingForm');
 
@@ -747,8 +1255,8 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             const endDisplay = document.getElementById('secondary_return_display');
             const startHidden = document.getElementById('secondary_depart_date');
             const endHidden = document.getElementById('secondary_return_date');
-            const departSelect = document.getElementById('secondaryInput1');
-            const arriveeSelect = document.getElementById('secondaryInput2');
+            const departInput = document.getElementById('secondaryInput1');
+            const arriveeInput = document.getElementById('secondaryInput2');
             const radios = form.querySelectorAll('input[name="inlineRadioOptions"]');
 
             let picker = null;
@@ -844,19 +1352,22 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
             form.addEventListener('submit', function(e) {
                 const isRoundTrip = getTripMode() === 'option2';
 
-                if (!departSelect.value) {
+                const depart = departInput ? departInput.value.trim() : '';
+                const arrivee = arriveeInput ? arriveeInput.value.trim() : '';
+
+                if (!depart) {
                     e.preventDefault();
-                    alert('Veuillez sélectionner une ville de départ.');
+                    alert('Veuillez renseigner une ville de départ.');
                     return;
                 }
 
-                if (!arriveeSelect.value) {
+                if (!arrivee) {
                     e.preventDefault();
-                    alert('Veuillez sélectionner une ville d’arrivée.');
+                    alert('Veuillez renseigner une ville d’arrivée.');
                     return;
                 }
 
-                if (departSelect.value === arriveeSelect.value) {
+                if (normalizeText(depart) === normalizeText(arrivee)) {
                     e.preventDefault();
                     alert('La ville de départ et la ville d’arrivée doivent être différentes.');
                     return;
@@ -877,11 +1388,12 @@ $tripLabel = ($tripType === 'option2') ? 'Aller-retour' : 'Aller simple';
 
             updateMode(true);
 
-            if (isMobile() && (!departSelect.value || !arriveeSelect.value || !startHidden.value)) {
+            if (isMobile() && (!departInput.value || !arriveeInput.value || !startHidden.value)) {
                 openPanel();
             }
         }
 
+        setupSecondaryCityAutocomplete();
         setupSecondaryBookingForm();
     });
 </script>
